@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商务日语学习 · 软件行业</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <!-- 侧边导航 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="logo">
+        <span class="logo-icon">日</span>
+        <div>
+          <h1>商务日语</h1>
+          <p>软件行业专属</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-section="dashboard">
+          <span class="nav-icon">📊</span> 学习概览
+        </button>
+        <button class="nav-btn" data-section="vocabulary">
+          <span class="nav-icon">📖</span> 词汇卡片
+        </button>
+        <button class="nav-btn" data-section="sentences">
+          <span class="nav-icon">💬</span> 句子卡片
+        </button>
+        <button class="nav-btn" data-section="glossary">
+          <span class="nav-icon">📚</span> 词库大全
+        </button>
+        <button class="nav-btn" data-section="emails">
+          <span class="nav-icon">✉️</span> 邮件模板
+        </button>
+        <button class="nav-btn" data-section="typing">
+          <span class="nav-icon">⌨️</span> 打字练习
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="streak-card">
+          <div class="streak-number" id="streak-days">0</div>
+          <div class="streak-label">连续学习天数</div>
+        </div>
+        <button class="btn btn-checkin" id="btn-checkin">今日打卡</button>
+        <p class="checkin-status" id="checkin-status"></p>
+      </div>
+    </aside>
+
+    <!-- 移动端菜单按钮 -->
+    <button class="menu-toggle" id="menu-toggle" aria-label="打开菜单">☰</button>
+
+    <!-- 主内容区 -->
+    <main class="main">
+      <!-- 学习概览 -->
+      <section class="section active" id="section-dashboard">
+        <header class="section-header">
+          <h2>学习概览</h2>
+          <p>软件行业商务日语 · 每日精进</p>
+        </header>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-vocab">0</div>
+            <div class="stat-label">词汇数量</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-sentences">0</div>
+            <div class="stat-label">句子数量</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-emails">0</div>
+            <div class="stat-label">邮件模板</div>
+          </div>
+          <div class="stat-card highlight">
+            <div class="stat-value" id="stat-streak">0</div>
+            <div class="stat-label">连续打卡</div>
+          </div>
+        </div>
+        <div class="card welcome-card">
+          <h3>快速开始</h3>
+          <p>选择左侧模块开始学习。建议每日完成打卡，并使用打字练习巩固日文输入。</p>
+          <div class="tag-cloud" id="tag-cloud"></div>
+        </div>
+        <div class="card">
+          <h3>最近打卡记录</h3>
+          <div class="checkin-history" id="checkin-history">
+            <p class="empty-hint">暂无打卡记录，点击「今日打卡」开始吧！</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 词汇卡片 -->
+      <section class="section" id="section-vocabulary">
+        <header class="section-header">
+          <h2>词汇卡片</h2>
+          <p>软件行业常用商务日语词汇</p>
+        </header>
+        <div class="controls">
+          <div class="mode-toggle">
+            <button class="mode-btn active" data-mode="random" data-target="vocab">随机</button>
+            <button class="mode-btn" data-mode="sequential" data-target="vocab">顺序</button>
+          </div>
+          <select class="tag-filter" id="vocab-tag-filter">
+            <option value="">全部标签</option>
+          </select>
+        </div>
+        <div class="flashcard" id="vocab-card">
+          <div class="flashcard-body">
+            <span class="card-category" id="vocab-category-label">词汇</span>
+            <p class="card-ja" id="vocab-ja">加载中...</p>
+            <p class="card-cn" id="vocab-cn" hidden></p>
+            <div class="card-tags" id="vocab-tags"></div>
+            <button class="btn btn-ghost btn-toggle" data-toggle="vocab">显示中文</button>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-secondary" id="vocab-prev">← 上一个</button>
+          <span class="card-counter" id="vocab-counter">0 / 0</span>
+          <button class="btn btn-primary" id="vocab-next">下一个 →</button>
+        </div>
+      </section>
+
+      <!-- 句子卡片 -->
+      <section class="section" id="section-sentences">
+        <header class="section-header">
+          <h2>句子卡片</h2>
+          <p>会议、开发、反馈等场景常用句型</p>
+        </header>
+        <div class="controls">
+          <div class="mode-toggle">
+            <button class="mode-btn active" data-mode="random" data-target="sentence">随机</button>
+            <button class="mode-btn" data-mode="sequential" data-target="sentence">顺序</button>
+          </div>
+          <select class="tag-filter" id="sentence-tag-filter">
+            <option value="">全部标签</option>
+          </select>
+        </div>
+        <div class="flashcard" id="sentence-card">
+          <div class="flashcard-body">
+            <span class="card-category" id="sentence-category-label">句子</span>
+            <p class="card-ja" id="sentence-ja">加载中...</p>
+            <p class="card-cn" id="sentence-cn" hidden></p>
+            <div class="card-tags" id="sentence-tags"></div>
+            <button class="btn btn-ghost btn-toggle" data-toggle="sentence">显示中文</button>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-secondary" id="sentence-prev">← 上一个</button>
+          <span class="card-counter" id="sentence-counter">0 / 0</span>
+          <button class="btn btn-primary" id="sentence-next">下一个 →</button>
+        </div>
+      </section>
+
+      <!-- 词库大全 -->
+      <section class="section" id="section-glossary">
+        <header class="section-header">
+          <h2>词库大全</h2>
+          <p>浏览全部词汇与句子，支持搜索和标签筛选</p>
+        </header>
+        <div class="controls glossary-controls">
+          <input type="search" class="search-input" id="glossary-search" placeholder="搜索日语或中文...">
+          <select class="tag-filter" id="glossary-category">
+            <option value="">全部类型</option>
+            <option value="词汇">词汇</option>
+            <option value="句子">句子</option>
+          </select>
+          <select class="tag-filter" id="glossary-tag-filter">
+            <option value="">全部标签</option>
+          </select>
+          <span class="glossary-count" id="glossary-count">共 0 条</span>
+        </div>
+        <div class="glossary-table-wrap card">
+          <table class="glossary-table" id="glossary-table">
+            <thead>
+              <tr>
+                <th class="col-type">类型</th>
+                <th class="col-ja">日语</th>
+                <th class="col-cn">中文</th>
+                <th class="col-tags">标签</th>
+              </tr>
+            </thead>
+            <tbody id="glossary-tbody"></tbody>
+          </table>
+          <p class="empty-hint glossary-empty" id="glossary-empty" hidden>没有匹配的内容</p>
+        </div>
+      </section>
+
+      <!-- 邮件模板 -->
+      <section class="section" id="section-emails">
+        <header class="section-header">
+          <h2>邮件模板</h2>
+          <p>软件行业常见商务邮件示例</p>
+        </header>
+        <div class="controls">
+          <select class="tag-filter" id="email-tag-filter">
+            <option value="">全部标签</option>
+          </select>
+        </div>
+        <div class="email-layout">
+          <div class="email-list" id="email-list"></div>
+          <div class="email-detail card" id="email-detail">
+            <p class="empty-hint">← 请从左侧选择一封邮件</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 打字练习 -->
+      <section class="section" id="section-typing">
+        <header class="section-header">
+          <h2>打字练习</h2>
+          <p>根据显示的日语文本进行输入，完成后自动进入下一题</p>
+        </header>
+        <div class="controls">
+          <select class="tag-filter" id="typing-category">
+            <option value="词汇">词汇</option>
+            <option value="句子">句子</option>
+          </select>
+          <button class="btn btn-secondary" id="typing-new">换一题</button>
+          <button class="btn btn-ghost" id="typing-reset">重置</button>
+        </div>
+        <div class="typing-panel card">
+          <div class="typing-target">
+            <label>目标文本</label>
+            <div class="target-text" id="typing-target">加载中...</div>
+            <p class="target-cn" id="typing-cn"></p>
+          </div>
+          <div class="typing-input-area">
+            <label for="typing-input">你的输入</label>
+            <textarea
+              id="typing-input"
+              class="typing-input"
+              rows="4"
+              placeholder="在此输入日语..."
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+            ></textarea>
+          </div>
+          <div class="typing-compare" id="typing-compare"></div>
+          <div class="typing-stats">
+            <div class="typing-stat">
+              <span class="typing-stat-value" id="typing-accuracy">0%</span>
+              <span class="typing-stat-label">准确率</span>
+            </div>
+            <div class="typing-stat">
+              <span class="typing-stat-value" id="typing-progress">0 / 0</span>
+              <span class="typing-stat-label">进度</span>
+            </div>
+            <div class="typing-stat">
+              <span class="typing-stat-value" id="typing-wpm">0</span>
+              <span class="typing-stat-label">字/分钟</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/checkin.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/glossary.js"></script>
+  <script src="js/email.js"></script>
+  <script src="js/typing.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
