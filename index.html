@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>商务日语学习 · 软件行业</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+  <script>ThemeManager.applySaved();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <div class="app">
-    <!-- 侧边导航 -->
     <aside class="sidebar" id="sidebar">
       <div class="logo">
         <span class="logo-icon">日</span>
@@ -43,6 +44,30 @@
       </nav>
 
       <div class="sidebar-footer">
+        <div class="theme-panel">
+          <button type="button" class="theme-panel-toggle" id="theme-panel-toggle">
+            <span>🎨 主题颜色</span>
+            <span aria-hidden="true">▾</span>
+          </button>
+          <div class="theme-panel-body" id="theme-panel-body" hidden>
+            <p class="theme-label">预设</p>
+            <div class="theme-presets" id="theme-presets"></div>
+            <p class="theme-label">自定义</p>
+            <label class="theme-custom-row">
+              <span>主色</span>
+              <input type="color" id="theme-primary" value="#334e68" aria-label="主色">
+            </label>
+            <label class="theme-custom-row">
+              <span>强调色</span>
+              <input type="color" id="theme-accent" value="#c9aa71" aria-label="强调色">
+            </label>
+            <label class="theme-dark-row">
+              <input type="checkbox" id="theme-dark">
+              <span>深色模式</span>
+            </label>
+            <button type="button" class="theme-reset-btn" id="theme-reset">恢复默认</button>
+          </div>
+        </div>
         <div class="streak-card">
           <div class="streak-number" id="streak-days">0</div>
           <div class="streak-label">连续学习天数</div>
@@ -52,12 +77,9 @@
       </div>
     </aside>
 
-    <!-- 移动端菜单按钮 -->
     <button class="menu-toggle" id="menu-toggle" aria-label="打开菜单">☰</button>
 
-    <!-- 主内容区 -->
     <main class="main">
-      <!-- 学习概览 -->
       <section class="section active" id="section-dashboard">
         <header class="section-header">
           <h2>学习概览</h2>
@@ -94,7 +116,6 @@
         </div>
       </section>
 
-      <!-- 词汇卡片 -->
       <section class="section" id="section-vocabulary">
         <header class="section-header">
           <h2>词汇卡片</h2>
@@ -125,7 +146,6 @@
         </div>
       </section>
 
-      <!-- 句子卡片 -->
       <section class="section" id="section-sentences">
         <header class="section-header">
           <h2>句子卡片</h2>
@@ -156,7 +176,6 @@
         </div>
       </section>
 
-      <!-- 词库大全 -->
       <section class="section" id="section-glossary">
         <header class="section-header">
           <h2>词库大全</h2>
@@ -190,7 +209,6 @@
         </div>
       </section>
 
-      <!-- 邮件模板 -->
       <section class="section" id="section-emails">
         <header class="section-header">
           <h2>邮件模板</h2>
@@ -209,54 +227,78 @@
         </div>
       </section>
 
-      <!-- 打字练习 -->
       <section class="section" id="section-typing">
         <header class="section-header">
           <h2>打字练习</h2>
-          <p>根据显示的日语文本进行输入，完成后自动进入下一题</p>
+          <p>从假名键位入门，逐步过渡到商务词汇与句子 · 请使用日语罗马字输入法</p>
         </header>
-        <div class="controls">
-          <select class="tag-filter" id="typing-category">
+
+        <div class="controls typing-mode-controls">
+          <div class="mode-toggle">
+            <button class="mode-btn active" data-typing-mode="假名">假名</button>
+            <button class="mode-btn" data-typing-mode="音节">音节</button>
+            <button class="mode-btn" data-typing-mode="词汇">词汇</button>
+            <button class="mode-btn" data-typing-mode="句子">句子</button>
+          </div>
+          <select class="tag-filter" id="typing-subtype">
+            <option value="">全部假名</option>
+            <option value="清音">清音</option>
+            <option value="浊音">浊音</option>
+          </select>
+          <select class="tag-filter" id="typing-category" hidden>
             <option value="词汇">词汇</option>
             <option value="句子">句子</option>
           </select>
           <button class="btn btn-secondary" id="typing-new">换一题</button>
           <button class="btn btn-ghost" id="typing-reset">重置</button>
         </div>
-        <div class="typing-panel card">
-          <div class="typing-target">
-            <label>目标文本</label>
-            <div class="target-text" id="typing-target">加载中...</div>
-            <p class="target-cn" id="typing-cn"></p>
-          </div>
-          <div class="typing-input-area">
-            <label for="typing-input">你的输入</label>
-            <textarea
-              id="typing-input"
-              class="typing-input"
-              rows="4"
-              placeholder="在此输入日语..."
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="off"
-              spellcheck="false"
-            ></textarea>
-          </div>
-          <div class="typing-compare" id="typing-compare"></div>
-          <div class="typing-stats">
-            <div class="typing-stat">
-              <span class="typing-stat-value" id="typing-accuracy">0%</span>
-              <span class="typing-stat-label">准确率</span>
+
+        <p class="typing-ime-tip" id="typing-ime-tip">
+          💡 入门提示：切换系统输入法为「日语（罗马字）」，对照右侧键盘练习键位
+        </p>
+
+        <div class="typing-layout">
+          <div class="typing-panel card">
+            <div class="typing-key-hint-wrap" id="typing-key-hint-wrap">
+              <label>按键提示</label>
+              <div class="typing-key-hint" id="typing-key-hint"></div>
             </div>
-            <div class="typing-stat">
-              <span class="typing-stat-value" id="typing-progress">0 / 0</span>
-              <span class="typing-stat-label">进度</span>
+            <div class="typing-target">
+              <label>目标文本</label>
+              <div class="target-text" id="typing-target">加载中...</div>
+              <p class="target-cn" id="typing-cn"></p>
             </div>
-            <div class="typing-stat">
-              <span class="typing-stat-value" id="typing-wpm">0</span>
-              <span class="typing-stat-label">字/分钟</span>
+            <div class="typing-input-area">
+              <label for="typing-input">你的输入</label>
+              <textarea
+                id="typing-input"
+                class="typing-input"
+                rows="2"
+                placeholder="在此输入日语..."
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+              ></textarea>
+            </div>
+            <div class="typing-compare" id="typing-compare"></div>
+            <div class="typing-stats">
+              <div class="typing-stat">
+                <span class="typing-stat-value" id="typing-accuracy">0%</span>
+                <span class="typing-stat-label">准确率</span>
+              </div>
+              <div class="typing-stat">
+                <span class="typing-stat-value" id="typing-progress">0 / 0</span>
+                <span class="typing-stat-label">进度</span>
+              </div>
+              <div class="typing-stat">
+                <span class="typing-stat-value" id="typing-wpm">0</span>
+                <span class="typing-stat-label">字/分钟</span>
+              </div>
             </div>
           </div>
+
+          <aside class="typing-keyboard card" id="typing-keyboard"></aside>
         </div>
       </section>
     </main>
@@ -266,6 +308,7 @@
   <script src="js/cards.js"></script>
   <script src="js/glossary.js"></script>
   <script src="js/email.js"></script>
+  <script src="js/keyboard.js"></script>
   <script src="js/typing.js"></script>
   <script src="js/app.js"></script>
 </body>

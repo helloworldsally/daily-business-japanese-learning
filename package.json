@@ -1,0 +1,21 @@
+{
+  "name": "daily-business-japanese-learning",
+  "version": "1.0.0",
+  "description": "A lightweight, browser-based learning tool for business Japanese in the software industry.",
+  "main": "index.js",
+  "scripts": {
+    "screenshots": "node scripts/capture-screenshots.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/helloworldsally/daily-business-japanese-learning.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/helloworldsally/daily-business-japanese-learning/issues"
+  },
+  "homepage": "https://github.com/helloworldsally/daily-business-japanese-learning#readme"
+}

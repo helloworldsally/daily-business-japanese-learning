@@ -1,22 +1,39 @@
 /**
- * 打字练习模块 - 实时对比输入与目标文本，100% 完成后自动换题
+ * 打字练习模块 - 支持假名/音节入门、词汇/句子进阶，联动虚拟键盘
  */
 const TypingManager = (() => {
+  let mainData = [];
+  let basicsData = [];
   let pool = [];
   let currentItem = null;
+  let currentMode = '假名';
+  let letterSubtype = '';
   let startTime = null;
   let isAdvancing = false;
+  let keyIndex = 0;
+  let parsedKeys = [];
 
-  const AUTO_ADVANCE_DELAY = 2000;
+  const AUTO_ADVANCE_DELAY_BASICS = 500;
+  const AUTO_ADVANCE_DELAY_ADVANCED = 900;
+  const BASICS_MODES = ['假名', '音节'];
 
-  /** 按类别更新练习题池 */
-  function updatePool(category) {
-    pool = TypingManager._allData
-      ? TypingManager._allData.filter((item) => item.category === category)
-      : [];
+  function isBasicsMode() {
+    return BASICS_MODES.includes(currentMode);
   }
 
-  /** 随机选取一题 */
+  function updatePool() {
+    if (currentMode === '假名') {
+      pool = basicsData.filter((item) => item.category === '假名');
+      if (letterSubtype) {
+        pool = pool.filter((item) => item.subtype === letterSubtype);
+      }
+    } else if (currentMode === '音节') {
+      pool = basicsData.filter((item) => item.category === '音节');
+    } else {
+      pool = mainData.filter((item) => item.category === currentMode);
+    }
+  }
+
   function pickRandom() {
     if (pool.length === 0) {
       currentItem = null;
@@ -33,14 +50,39 @@ const TypingManager = (() => {
     currentItem = next;
   }
 
-  /** 清除完成状态样式 */
+  function resetKeyProgress() {
+    keyIndex = 0;
+    parsedKeys = currentItem?.key_sequence
+      ? KeyboardManager.parseKeySequence(currentItem.key_sequence)
+      : [];
+    if (isBasicsMode() && currentItem?.key_sequence) {
+      KeyboardManager.updateKeyHint(currentItem.key_sequence, keyIndex);
+    } else {
+      KeyboardManager.clearHighlight();
+      const hintEl = document.getElementById('typing-key-hint');
+      if (hintEl) hintEl.innerHTML = '';
+    }
+  }
+
+  function updateControlsUI() {
+    const subtypeEl = document.getElementById('typing-subtype');
+    const categoryEl = document.getElementById('typing-category');
+    const hintWrap = document.getElementById('typing-key-hint-wrap');
+    const inputEl = document.getElementById('typing-input');
+    const imeTip = document.getElementById('typing-ime-tip');
+
+    if (subtypeEl) subtypeEl.hidden = currentMode !== '假名';
+    if (categoryEl) categoryEl.hidden = true;
+    if (hintWrap) hintWrap.hidden = !isBasicsMode();
+    if (imeTip) imeTip.hidden = !isBasicsMode();
+    if (inputEl) inputEl.rows = isBasicsMode() ? 2 : 4;
+  }
+
   function clearSuccessState() {
-    const panel = document.querySelector('.typing-panel');
-    panel?.classList.remove('typing-complete');
+    document.querySelector('.typing-panel')?.classList.remove('typing-complete');
     isAdvancing = false;
   }
 
-  /** 渲染目标文本与重置输入 */
   function renderExercise() {
     clearSuccessState();
 
@@ -52,11 +94,15 @@ const TypingManager = (() => {
     if (!currentItem) {
       if (targetEl) targetEl.textContent = '暂无练习题';
       if (cnEl) cnEl.textContent = '';
+      KeyboardManager.clearHighlight();
       return;
     }
 
-    if (targetEl) targetEl.textContent = currentItem.content_ja;
-    if (cnEl) cnEl.textContent = currentItem.content_cn;
+    if (targetEl) {
+      targetEl.textContent = currentItem.content_ja;
+      targetEl.classList.toggle('target-large', isBasicsMode());
+    }
+    if (cnEl) cnEl.textContent = currentItem.content_cn || '';
     if (inputEl) {
       inputEl.value = '';
       inputEl.disabled = false;
@@ -64,11 +110,10 @@ const TypingManager = (() => {
     }
     if (compareEl) compareEl.innerHTML = '';
     startTime = null;
-
+    resetKeyProgress();
     updateStats('', currentItem.content_ja);
   }
 
-  /** 逐字对比输入与目标 */
   function compareInput(input, target) {
     let correct = 0;
     const maxLen = Math.max(input.length, target.length);
@@ -92,11 +137,9 @@ const TypingManager = (() => {
 
     const typedLen = input.length;
     const accuracy = typedLen > 0 ? Math.round((correct / typedLen) * 100) : 0;
-
     return { correct, total: typedLen, accuracy, html };
   }
 
-  /** 转义特殊字符用于 HTML 展示 */
   function escapeChar(ch) {
     if (ch === '\n') return '↵<br>';
     if (ch === ' ') return '&nbsp;';
@@ -105,14 +148,11 @@ const TypingManager = (() => {
     return div.innerHTML;
   }
 
-  /** 计算打字速度（字/分钟） */
   function calcWPM(charCount, elapsedMs) {
     if (!elapsedMs || elapsedMs < 100) return 0;
-    const minutes = elapsedMs / 60000;
-    return Math.round(charCount / minutes);
+    return Math.round(charCount / (elapsedMs / 60000));
   }
 
-  /** 100% 完成时触发自动换题 */
   function handleComplete(input, target) {
     if (isAdvancing) return;
     if (input !== target || target.length === 0) return;
@@ -125,13 +165,11 @@ const TypingManager = (() => {
     panel?.classList.add('typing-complete');
     if (accuracyEl) accuracyEl.style.color = 'var(--success)';
     if (inputEl) inputEl.disabled = true;
+    KeyboardManager.clearHighlight();
 
-    setTimeout(() => {
-      newExercise();
-    }, AUTO_ADVANCE_DELAY);
+    setTimeout(newExercise, isBasicsMode() ? AUTO_ADVANCE_DELAY_BASICS : AUTO_ADVANCE_DELAY_ADVANCED);
   }
 
-  /** 更新统计面板 */
   function updateStats(input, target) {
     const { correct, total, accuracy, html } = compareInput(input, target);
 
@@ -145,41 +183,61 @@ const TypingManager = (() => {
     }
     if (accuracyEl) accuracyEl.textContent = `${accuracy}%`;
     if (progressEl) progressEl.textContent = `${correct} / ${target.length}`;
-
-    if (wpmEl && startTime) {
-      wpmEl.textContent = String(calcWPM(total, Date.now() - startTime));
-    } else if (wpmEl) {
-      wpmEl.textContent = '0';
+    if (wpmEl) {
+      wpmEl.textContent = startTime ? String(calcWPM(total, Date.now() - startTime)) : '0';
     }
 
-    if (accuracyEl && input === target && target.length > 0) {
-      accuracyEl.style.color = 'var(--success)';
-    } else if (accuracyEl) {
-      accuracyEl.style.color = '';
+    if (accuracyEl) {
+      accuracyEl.style.color = input === target && target.length > 0 ? 'var(--success)' : '';
     }
 
     handleComplete(input, target);
   }
 
-  /** 处理输入事件 */
+  function onKeyDown(e) {
+    if (!currentItem || !isBasicsMode() || isAdvancing) return;
+    if (e.key === 'Backspace' && keyIndex > 0) {
+      keyIndex = Math.max(0, keyIndex - 1);
+      KeyboardManager.updateKeyHint(currentItem.key_sequence, keyIndex);
+      return;
+    }
+    if (parsedKeys.length && keyIndex < parsedKeys.length) {
+      const expected = parsedKeys[keyIndex];
+      if (KeyboardManager.matchKeyEvent(e, expected)) {
+        const next = parsedKeys[keyIndex];
+        KeyboardManager.highlightKey(next.key, next.shift, 'pressed');
+        keyIndex++;
+        KeyboardManager.updateKeyHint(currentItem.key_sequence, keyIndex);
+      }
+    }
+  }
+
   function onInput(e) {
     if (!currentItem || isAdvancing) return;
     const input = e.target.value;
 
-    if (!startTime && input.length > 0) {
-      startTime = Date.now();
+    if (!startTime && input.length > 0) startTime = Date.now();
+
+    if (isBasicsMode() && parsedKeys.length) {
+      const ratio = input.length / currentItem.content_ja.length;
+      const estimated = Math.min(
+        parsedKeys.length,
+        Math.floor(ratio * parsedKeys.length)
+      );
+      if (estimated < keyIndex) {
+        keyIndex = estimated;
+        KeyboardManager.updateKeyHint(currentItem.key_sequence, keyIndex);
+      }
     }
 
     updateStats(input, currentItem.content_ja);
   }
 
-  /** 换一题 */
   function newExercise() {
     pickRandom();
     renderExercise();
   }
 
-  /** 重置当前题 */
   function reset() {
     clearSuccessState();
     const inputEl = document.getElementById('typing-input');
@@ -188,29 +246,52 @@ const TypingManager = (() => {
       inputEl.disabled = false;
     }
     startTime = null;
-    if (currentItem) {
-      updateStats('', currentItem.content_ja);
-    }
+    resetKeyProgress();
+    if (currentItem) updateStats('', currentItem.content_ja);
   }
 
-  /** 绑定事件 */
+  function setMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('[data-typing-mode]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.typingMode === mode);
+    });
+    updateControlsUI();
+    updatePool();
+    newExercise();
+  }
+
   function bindEvents() {
-    document.getElementById('typing-input')?.addEventListener('input', onInput);
+    const inputEl = document.getElementById('typing-input');
+    inputEl?.addEventListener('input', onInput);
+    inputEl?.addEventListener('keydown', onKeyDown);
+
     document.getElementById('typing-new')?.addEventListener('click', newExercise);
     document.getElementById('typing-reset')?.addEventListener('click', reset);
 
-    document.getElementById('typing-category')?.addEventListener('change', (e) => {
-      updatePool(e.target.value);
+    document.getElementById('typing-category')?.addEventListener('change', () => {
+      if (!isBasicsMode()) {
+        updatePool();
+        newExercise();
+      }
+    });
+
+    document.getElementById('typing-subtype')?.addEventListener('change', (e) => {
+      letterSubtype = e.target.value;
+      updatePool();
       newExercise();
+    });
+
+    document.querySelectorAll('[data-typing-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => setMode(btn.dataset.typingMode));
     });
   }
 
-  /** 初始化 */
-  function init(data) {
-    TypingManager._allData = data;
-    updatePool('词汇');
+  function init(data, basics) {
+    mainData = data || [];
+    basicsData = basics || [];
+    KeyboardManager.render('typing-keyboard');
     bindEvents();
-    newExercise();
+    setMode('假名');
   }
 
   return { init };

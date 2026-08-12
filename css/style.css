@@ -1,20 +1,32 @@
 /* ===== 变量与基础 ===== */
 :root {
-  --bg: #f4f6f9;
+  --bg: #f7f8fa;
   --surface: #ffffff;
-  --sidebar-bg: #1a2332;
-  --sidebar-text: #a8b4c4;
+  --sidebar-bg: #0f1419;
+  --sidebar-text: #94a3b8;
   --sidebar-active: #ffffff;
-  --primary: #dc2626;
-  --primary-hover: #b91c1c;
-  --primary-light: #fee2e2;
-  --accent: #f97316;
+  --primary: #334e68;
+  --primary-hover: #243448;
+  --primary-light: rgba(51, 78, 104, 0.12);
+  --accent: #c9aa71;
   --success: #10b981;
   --error: #ef4444;
   --warning: #f59e0b;
-  --text: #1e293b;
+  --text: #1a2332;
   --text-muted: #64748b;
-  --border: #e2e8f0;
+  --border: #e8ecf1;
+  --hint-bg: rgba(51, 78, 104, 0.06);
+  --hint-border: rgba(51, 78, 104, 0.2);
+  --success-bg: #f0fdf4;
+  --success-border: #bbf7d0;
+  --nav-active-bg: rgba(201, 170, 113, 0.18);
+  --keyboard-active: rgba(51, 78, 104, 0.12);
+  --keyboard-pressed: rgba(16, 185, 129, 0.15);
+  --keyboard-shift: #fef3c7;
+  --tag-primary-bg: rgba(51, 78, 104, 0.1);
+  --tag-primary-text: #243448;
+  --tag-success-bg: #d1fae5;
+  --tag-success-text: #047857;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
   --radius: 12px;
@@ -153,7 +165,7 @@ body {
 }
 
 .nav-btn.active {
-  background: rgba(220, 38, 38, 0.25);
+  background: var(--nav-active-bg);
   color: var(--sidebar-active);
   font-weight: 500;
 }
@@ -195,6 +207,148 @@ body {
 
 .checkin-status.done {
   color: var(--success);
+}
+
+/* ===== 主题设置 ===== */
+.theme-panel {
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.theme-panel-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  color: var(--sidebar-text);
+  font-family: var(--font-cn);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.theme-panel-toggle:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.theme-panel-body {
+  margin-top: 0.75rem;
+}
+
+.theme-label {
+  font-size: 0.7rem;
+  color: var(--sidebar-text);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.theme-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.theme-preset-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.theme-preset-btn:hover {
+  transform: scale(1.08);
+}
+
+.theme-preset-btn.active {
+  border-color: white;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.theme-preset-btn .swatch {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--swatch-primary), var(--swatch-accent));
+}
+
+.theme-custom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--sidebar-text);
+}
+
+.theme-custom-row input[type="color"] {
+  width: 36px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.theme-dark-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--sidebar-text);
+  margin: 0.65rem 0;
+  cursor: pointer;
+}
+
+.theme-dark-row input {
+  accent-color: var(--accent);
+}
+
+.theme-reset-btn {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--sidebar-text);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: var(--font-cn);
+}
+
+.theme-reset-btn:hover {
+  color: white;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* 动森主题：更圆润、更柔和 */
+.theme-ac .card,
+.theme-ac .stat-card,
+.theme-ac .flashcard,
+.theme-ac .btn {
+  border-radius: 16px;
+}
+
+.theme-ac .logo-icon {
+  border-radius: 14px;
+}
+
+.theme-ac .stat-card.highlight {
+  background: linear-gradient(135deg, var(--primary-light), rgba(242, 201, 76, 0.15));
 }
 
 /* ===== 按钮 ===== */
@@ -721,6 +875,7 @@ body {
   color: var(--text-muted);
 }
 
+/* 打字完成状态 */
 .typing-panel.typing-complete {
   border-color: var(--success);
   box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
@@ -740,6 +895,176 @@ body {
 .typing-input:disabled {
   background: var(--bg);
   cursor: default;
+}
+
+/* ===== 打字练习：布局与键盘 ===== */
+.typing-mode-controls {
+  flex-wrap: wrap;
+}
+
+.typing-ime-tip {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin: -0.5rem 0 1rem;
+  padding: 0.65rem 1rem;
+  background: var(--hint-bg);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hint-border);
+}
+
+.typing-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1rem;
+  align-items: start;
+}
+
+.typing-key-hint-wrap label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+}
+
+.typing-key-hint {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+  min-height: 2.5rem;
+}
+
+.key-hint-next {
+  color: var(--primary);
+  font-size: 1.15em;
+}
+
+.key-hint-done {
+  color: var(--success);
+  opacity: 0.7;
+}
+
+.key-hint-pending {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+.target-text.target-large {
+  font-size: 3rem;
+  text-align: center;
+  padding: 1.5rem;
+}
+
+/* 虚拟键盘 */
+.typing-keyboard {
+  padding: 1rem;
+  position: sticky;
+  top: 1rem;
+}
+
+.vk-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+
+.vk-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.btn-sm {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.75rem;
+}
+
+.vk-tip {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  line-height: 1.4;
+}
+
+.vk-board {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  user-select: none;
+}
+
+.vk-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.vk-key {
+  position: relative;
+  width: 2.4rem;
+  height: 2.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 0 var(--border);
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.vk-ja {
+  font-family: var(--font-ja);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.vk-en {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.vk-shift {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-family: var(--font-ja);
+  font-size: 0.55rem;
+  color: var(--text-muted);
+}
+
+.vk-key.active {
+  background: var(--keyboard-active);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-light);
+  transform: translateY(1px);
+}
+
+.vk-key.pressed {
+  background: var(--keyboard-pressed);
+  border-color: var(--success);
+}
+
+.vk-key.shift-needed.active {
+  background: var(--keyboard-shift);
+  border-color: var(--warning);
+}
+
+.vk-row:nth-child(2) {
+  padding-left: 0.6rem;
+}
+
+.vk-row:nth-child(3) {
+  padding-left: 1.2rem;
 }
 
 /* ===== 词库大全 ===== */
@@ -823,13 +1148,13 @@ body {
 }
 
 .type-badge.type-vocab {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--tag-primary-bg);
+  color: var(--tag-primary-text);
 }
 
 .type-badge.type-sentence {
-  background: #ffedd5;
-  color: #c2410c;
+  background: var(--tag-success-bg);
+  color: var(--tag-success-text);
 }
 
 .glossary-ja {
@@ -895,6 +1220,24 @@ body {
 
   .target-text {
     font-size: 1.2rem;
+  }
+
+  .target-text.target-large {
+    font-size: 2.25rem;
+  }
+
+  .typing-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .typing-keyboard {
+    position: static;
+    order: -1;
+  }
+
+  .vk-key {
+    width: 2rem;
+    height: 2.2rem;
   }
 
   .typing-stats {

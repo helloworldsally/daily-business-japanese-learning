@@ -4,7 +4,6 @@
 const App = (() => {
   let learningData = [];
 
-  /** 从 data.json 加载学习数据 */
   async function loadData() {
     try {
       const res = await fetch('data.json');
@@ -18,7 +17,19 @@ const App = (() => {
     }
   }
 
-  /** 数据加载失败时的提示 */
+  /** 从 data/kana-basics.json 加载假名/音节入门数据 */
+  async function loadKanaBasics() {
+    try {
+      const res = await fetch('data/kana-basics.json');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      return json.items || [];
+    } catch (err) {
+      console.warn('假名入门数据加载失败:', err);
+      return [];
+    }
+  }
+
   function showLoadError() {
     const main = document.querySelector('.main');
     if (!main) return;
@@ -36,14 +47,12 @@ const App = (() => {
     main.prepend(banner);
   }
 
-  /** 收集所有唯一标签 */
   function collectTags(data) {
     const tagSet = new Set();
     data.forEach((item) => item.tags.forEach((t) => tagSet.add(t)));
     return [...tagSet].sort();
   }
 
-  /** 更新概览页统计 */
   function updateDashboard(data) {
     const vocab = data.filter((i) => i.category === '词汇').length;
     const sentences = data.filter((i) => i.category === '句子').length;
@@ -64,7 +73,6 @@ const App = (() => {
     }
   }
 
-  /** 导航切换 */
   function initNavigation() {
     const navBtns = document.querySelectorAll('.nav-btn');
     const sections = document.querySelectorAll('.section');
@@ -96,9 +104,12 @@ const App = (() => {
     });
   }
 
-  /** 应用启动 */
   async function init() {
-    learningData = await loadData();
+    const [learningDataResult, kanaBasics] = await Promise.all([
+      loadData(),
+      loadKanaBasics(),
+    ]);
+    learningData = learningDataResult;
 
     if (learningData.length > 0) {
       const tags = collectTags(learningData);
@@ -107,10 +118,12 @@ const App = (() => {
       CardManager.populateTagFilters(tags);
       GlossaryManager.init(learningData);
       EmailManager.init(learningData);
-      TypingManager.init(learningData);
     }
 
+    TypingManager.init(learningData, kanaBasics);
+
     CheckinManager.init();
+    ThemeManager.initUI();
     initNavigation();
   }
 
